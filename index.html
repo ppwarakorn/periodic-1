@@ -38,6 +38,10 @@ body.mo #dro{display:block}
 
 
 #gv,#cv,#hv,#qv{display:none}
+.el{transition:transform .1s ease-out,box-shadow .15s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;will-change:transform}
+.el.mag{box-shadow:0 0 16px var(--n),0 0 5px var(--n),inset 0 0 8px var(--n)}
+.wrap{padding:8px;margin:-8px}
+html[data-dev="tablet"] #grid,html[data-dev="desktop"] #grid,html[data-dev="tablet"] #hg,html[data-dev="desktop"] #hg{touch-action:none}
 .hbox{max-width:1000px;margin:0 auto 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
 #tr{width:100%;accent-color:#4cc9f0}
 #tt{font-size:1.05rem;margin:6px 0 10px;text-align:center}
@@ -66,7 +70,7 @@ body.fo #fv{display:block}
 #fv .fres{gap:5px;margin:0}
 @media(max-width:759px){.tvm{flex-direction:column}#fv{flex:none;width:100%;position:static;max-height:none}#fv .chips{flex-direction:row;flex-wrap:wrap}}
 .el{line-height:1.1;padding:max(2px,calc(var(--w,44px)*.05))}
-#dv{color:var(--mu)}
+
 html[data-dev="tablet"] body{padding:12px}
 html[data-dev="tablet"] #grid{min-width:0;max-width:100%;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px}
 @media(min-width:760px){html[data-dev="desktop"] #grid{min-width:0;max-width:min(2200px,100%);grid-template-columns:repeat(18,minmax(0,1fr))}}
@@ -132,7 +136,7 @@ dt{color:var(--mu)}dd{margin:0;text-align:right}
 <header class="bar"><button id="mb" aria-label="เมนู" aria-expanded="false"><span></span><span></span><span></span></button><h1>ตารางธาตุ</h1></header>
 <nav id="dr" aria-label="เมนู"><div class="dh">เมนู<button id="dc" aria-label="ปิดเมนู">✕</button></div><input id="q" type="search" placeholder="ค้นหาธาตุ (ไทย/อังกฤษ/สัญลักษณ์/เลข)" autocomplete="off"><div id="sr"></div><button class="mi on" data-v="tv">ตารางธาตุ</button><button class="mi" data-v="fv">กรองตามกลุ่ม</button><button class="mi" data-v="cv">เปรียบเทียบธาตุ</button><button class="mi" data-v="hv">อุณหภูมิและแผนที่ความร้อน</button><button class="mi" data-v="qv">แบบทดสอบ</button><button class="mi" data-v="gv">คำอธิบายแต่ละหมู่</button></nav><div id="dro"></div>
 <div id="tv">
-<p class="sub">แตะที่ธาตุเพื่อดูแบบจำลองอะตอมของโบร์และรายละเอียด</p>
+
 <div class="tvm"><aside id="fv"><h2 class="gt">กรองตามกลุ่ม</h2><div id="fc" class="chips"></div><div id="fr" class="fres"></div></aside><div class="tmain"><div class="wrap"><div id="grid"></div></div>
 <div class="lg" id="lg"></div></div></div>
 </div>
@@ -255,7 +259,7 @@ const dev=(()=>{const ua=navigator.userAgent,t=navigator.maxTouchPoints||0;
  if(/iPhone|iPod|Mobile/i.test(ua)||(t>0&&Math.min(screen.width,screen.height)<600))return"phone";
  return"desktop"})();
 document.documentElement.dataset.dev=dev;
-document.querySelector(".sub").insertAdjacentHTML("beforeend",` <span id="dv">· อุปกรณ์: ${{phone:"โทรศัพท์",tablet:"แท็บเล็ต/ไอแพด",desktop:"คอมพิวเตอร์"}[dev]}</span>`);
+
 const fit=()=>{const w=grid.firstElementChild.getBoundingClientRect().width;if(w>0)grid.style.setProperty("--w",w.toFixed(1)+"px")};
 new ResizeObserver(fit).observe(grid);addEventListener("orientationchange",()=>setTimeout(fit,200));fit();
 mb.onclick=()=>mo(true);
@@ -348,6 +352,22 @@ const qr=()=>{
 const qnew=()=>{qs=Array.from({length:10},mkQ);qi=0;sc=0;qr()};
 qd.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lv=+b.dataset.l;qd.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b));qnew()});
 qd.querySelector('[data-l="54"]').classList.add("on");qnew();
+const dock=g=>{let cs=[],rc=null,drag=false,sx=0,sy=0,moved=false;
+ const base=()=>{cs=[...g.querySelectorAll(".el")];rc=cs.map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]})};
+ const mag=(x,y)=>{if(!rc)base();let best=-1,bs=0;
+  cs.forEach((e,i)=>{const[cx,cy,w]=rc[i],dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)/(w+3),gg=Math.exp(-((d/.6)**2)),hh=Math.exp(-(((d-1.2)/.7)**2)),s=1+.35*gg-.14*hh;
+   e.style.transform=`translate(${(dx*.2*gg).toFixed(1)}px,${(dy*.2*gg).toFixed(1)}px) scale(${s.toFixed(3)})`;
+   e.style.zIndex=Math.round(s*10);if(gg>bs){bs=gg;best=i}});
+  cs.forEach((e,i)=>e.classList.toggle("mag",i==best&&bs>.3))};
+ const reset=()=>{cs.forEach(e=>{e.style.transform="";e.style.zIndex="";e.classList.remove("mag")});rc=null};
+ const skip=e=>e.pointerType!="mouse"&&dev=="phone";
+ g.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"||skip(e))return;drag=true;moved=false;sx=e.clientX;sy=e.clientY;reset();base();mag(e.clientX,e.clientY)});
+ g.addEventListener("pointermove",e=>{if(skip(e))return;if(e.pointerType=="mouse"){mag(e.clientX,e.clientY);return}if(!drag)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;mag(e.clientX,e.clientY)});
+ const end=e=>{if(e.pointerType=="mouse")return;drag=false;reset()};
+ g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+ g.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")reset()});
+ g.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)};
+dock(grid);dock(hg);
 document.getElementById("dc").onclick=document.getElementById("dro").onclick=()=>mo(false);
 addEventListener("keydown",e=>{if(e.key=="Escape")mo(false)});
 document.querySelectorAll(".mi").forEach(b=>b.onclick=()=>{
