@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตารางธาตุ</title>
+<style>
+:root{--bg:#07080d;--fg:#e8ecff;--mu:#8a93b5;--card:#0f1119;--bd:#2a2f45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Thai","Sarabun",sans-serif;padding:16px}
+h1{font-size:1.3rem;margin:0 0 4px}
+.sub{color:var(--mu);font-size:.85rem;margin:0 0 14px}
+.wrap{overflow-x:auto;padding-bottom:8px}
+#grid{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:760px;max-width:1200px}
+.el{border:1px solid var(--n);border-radius:5px;background:color-mix(in srgb,var(--n) 10%,#0d0f17);box-shadow:0 0 5px color-mix(in srgb,var(--n) 55%,transparent),inset 0 0 5px color-mix(in srgb,var(--n) 25%,transparent);color:var(--fg);padding:2px 3px;cursor:pointer;font:inherit;text-align:left;line-height:1.15;aspect-ratio:1/1.05;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.el:hover,.el:focus-visible{outline:none;box-shadow:0 0 14px var(--n),0 0 4px var(--n),inset 0 0 8px var(--n);z-index:1}
+.el i{font-style:normal;font-size:max(8px,calc(var(--w,44px)*.17));font-weight:600;color:#fff;text-shadow:0 0 4px #fff,0 0 9px #fff}
+.el b{font-size:max(12px,calc(var(--w,44px)*.36));text-align:center;color:var(--n);text-shadow:0 0 8px var(--n)}
+.el small{font-size:max(7px,calc(var(--w,44px)*.15));color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph{border:1px dashed var(--bd);border-radius:5px;font-size:.6rem;color:var(--mu);display:flex;align-items:center;justify-content:center}
+.gl{text-align:center;font-size:max(8px,calc(var(--w,44px)*.2));color:var(--mu);align-self:end;padding-bottom:2px;white-space:nowrap}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar h1{margin:0}
+#mb{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+#mb span{display:block;width:20px;height:2px;background:currentColor;border-radius:2px}
+#mb:hover{border-color:var(--fg)}
+#dro{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30}
+#dr{position:fixed;top:0;left:0;bottom:0;width:min(290px,82vw);background:var(--card);border-right:1px solid var(--bd);z-index:31;transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 24px rgba(0,0,0,.7)}
+body.mo #dr{transform:none;visibility:visible}
+body.mo #dro{display:block}
+.dh{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:1.05rem;margin-bottom:8px}
+.dh button{border:1px solid var(--bd);background:none;color:var(--fg);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.mi{text-align:left;border:1px solid var(--bd);background:none;color:var(--fg);border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer}
+.mi.on{border-color:#4cc9f0;color:#4cc9f0;box-shadow:0 0 10px rgba(76,201,240,.5)}
+@media(prefers-reduced-motion:reduce){#dr{transition:none}}
+.gt{margin:10px auto 14px;font-size:1.25rem;max-width:1500px}
+
+
+#gv,#cv,#hv,#qv{display:none}
+.hbox{max-width:1000px;margin:0 auto 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+#tr{width:100%;accent-color:#4cc9f0}
+#tt{font-size:1.05rem;margin:6px 0 10px;text-align:center}
+#tp{justify-content:center;margin:0}
+.hleg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;font-size:.82rem;margin:0 auto 12px;max-width:1500px}
+.hbar{display:inline-block;height:10px;width:min(240px,50vw);border-radius:6px;background:linear-gradient(90deg,hsl(240,85%,55%),hsl(120,85%,50%),hsl(0,85%,55%))}
+#hg{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;max-width:1500px;margin:0 auto;min-width:700px}
+@media(min-width:700px){#hg{min-width:0}}
+.qc{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.qh{display:flex;justify-content:space-between;color:var(--mu);font-size:.85rem;margin-bottom:10px}
+.qq{font-size:1.1rem;margin:0 0 12px;line-height:1.5}
+.qc svg{max-width:240px}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo button{padding:12px;border:1px solid var(--bd);background:none;color:var(--fg);border-radius:10px;font:inherit;cursor:pointer}
+.qo button:disabled{cursor:default}
+.qo button.ok{border-color:#39ff88;color:#39ff88;box-shadow:0 0 10px rgba(57,255,136,.5)}
+.qo button.no{border-color:#ff4d6d;color:#ff4d6d;box-shadow:0 0 10px rgba(255,77,109,.5)}
+.qn{margin-top:12px;width:100%;padding:11px;border:1px solid #4cc9f0;background:none;color:#4cc9f0;border-radius:10px;font:inherit;cursor:pointer}
+.tvm{display:flex;gap:16px;align-items:flex-start}
+.tmain{flex:1;min-width:0}
+#fv{display:none;flex:0 0 230px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+body.fo #fv{display:block}
+#fv .gt{font-size:1rem;margin:0 0 10px}
+#fv .chips{flex-direction:column;flex-wrap:nowrap;gap:6px;margin:0 0 12px}
+#fv .chip{text-align:left;border-radius:10px}
+#fv .fres{gap:5px;margin:0}
+@media(max-width:759px){.tvm{flex-direction:column}#fv{flex:none;width:100%;position:static;max-height:none}#fv .chips{flex-direction:row;flex-wrap:wrap}}
+.el{line-height:1.1;padding:max(2px,calc(var(--w,44px)*.05))}
+#dv{color:var(--mu)}
+html[data-dev="tablet"] body{padding:12px}
+html[data-dev="tablet"] #grid{min-width:0;max-width:100%;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px}
+@media(min-width:760px){html[data-dev="desktop"] #grid{min-width:0;max-width:min(2200px,100%);grid-template-columns:repeat(18,minmax(0,1fr))}}
+#dr{overflow:auto}#dr>*{flex-shrink:0}
+#q{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}
+#q:focus{outline:none;border-color:#4cc9f0;box-shadow:0 0 8px rgba(76,201,240,.5)}
+#sr{display:flex;flex-direction:column;gap:4px;max-height:42vh;overflow:auto}
+.sri{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--bd);border-left:3px solid var(--n);background:none;color:var(--fg);border-radius:8px;padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.sri b{color:var(--n);min-width:26px;text-shadow:0 0 6px var(--n)}
+.sri small{color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:1500px;margin:0 auto 14px}
+.chip{border:1px solid var(--n);background:color-mix(in srgb,var(--n) 8%,#0d0f17);color:var(--n);border-radius:20px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer;box-shadow:0 0 5px color-mix(in srgb,var(--n) 50%,transparent)}
+.chip.on{background:var(--n);color:#0d0f17;box-shadow:0 0 14px var(--n)}
+.fres{display:flex;flex-wrap:wrap;gap:6px;max-width:1500px;margin:0 auto}
+.fb{border:1px solid var(--n);border-radius:8px;background:color-mix(in srgb,var(--n) 10%,#0d0f17);color:var(--fg);padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.fb b{color:var(--n)}
+.el.dim{opacity:.12}
+.cs{display:flex;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto 14px}
+.cs select{flex:1;min-width:180px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+#cr{max-width:1000px;margin:0 auto}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.cc h3{margin:0;color:var(--n);text-shadow:0 0 8px var(--n);font-size:1.05rem}
+.cc small{color:var(--mu)}
+.ct{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+.ct td{padding:8px;border-bottom:1px solid var(--bd)}
+.ct td:first-child{color:var(--mu);width:32%}
+.ct td:nth-child(n+2){text-align:center}
+.gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;max-width:1500px;margin:0 auto}
+.gc{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--n);border-radius:10px;padding:10px 12px;font-size:.85rem;line-height:1.5}
+.gc h3{margin:0 0 2px;font-size:.95rem;color:var(--n);text-shadow:0 0 8px var(--n)}
+.gc p{margin:2px 0 0;color:var(--mu)}.gc em{font-style:normal;color:var(--fg)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:.78rem}
+.lg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--n);box-shadow:0 0 6px var(--n);margin-right:6px;vertical-align:-1px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#ov.on{display:flex}
+.card{background:var(--card);border:1px solid var(--n,var(--bd));box-shadow:0 0 22px color-mix(in srgb,var(--n,#000) 45%,transparent);border-radius:16px;width:min(440px,100%);max-height:100%;overflow:auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top h2{margin:0;font-size:1.4rem;color:var(--n);text-shadow:0 0 10px var(--n)}
+.top p{margin:2px 0 0;color:var(--mu);font-size:.85rem}
+#x{border:1px solid var(--bd);background:none;color:var(--fg);border-radius:8px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+svg{width:100%;max-width:300px;display:block;margin:8px auto}
+.sh{animation:spin linear infinite;transform-origin:150px 150px}
+.sh circle{filter:drop-shadow(0 0 3px var(--k))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sh{animation:none}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0 0;font-size:.9rem}
+dt{color:var(--mu)}dd{margin:0;text-align:right}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{flex:1;padding:8px;border:1px solid var(--bd);background:none;color:var(--fg);border-radius:8px;cursor:pointer;font:inherit}
+@media(min-width:760px){
+ body{padding:24px 32px}
+ h1{font-size:1.6rem}
+ #grid{max-width:1500px;gap:4px;margin:0 auto}
+ .el{padding:4px 5px}
+ 
+ .card{width:min(860px,100%);display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:start;padding:22px}
+ .top{grid-column:1/-1}
+ svg{grid-column:1;grid-row:2/span 2;max-width:min(380px,62vh);margin:0 auto;align-self:center}
+ dl{grid-column:2;grid-row:2;font-size:1rem;align-content:start;gap:10px 14px}
+ .nav{grid-column:2;grid-row:3;align-self:end}
+}
+</style></head><body>
+<header class="bar"><button id="mb" aria-label="เมนู" aria-expanded="false"><span></span><span></span><span></span></button><h1>ตารางธาตุ</h1></header>
+<nav id="dr" aria-label="เมนู"><div class="dh">เมนู<button id="dc" aria-label="ปิดเมนู">✕</button></div><input id="q" type="search" placeholder="ค้นหาธาตุ (ไทย/อังกฤษ/สัญลักษณ์/เลข)" autocomplete="off"><div id="sr"></div><button class="mi on" data-v="tv">ตารางธาตุ</button><button class="mi" data-v="fv">กรองตามกลุ่ม</button><button class="mi" data-v="cv">เปรียบเทียบธาตุ</button><button class="mi" data-v="hv">อุณหภูมิและแผนที่ความร้อน</button><button class="mi" data-v="qv">แบบทดสอบ</button><button class="mi" data-v="gv">คำอธิบายแต่ละหมู่</button></nav><div id="dro"></div>
+<div id="tv">
+<p class="sub">แตะที่ธาตุเพื่อดูแบบจำลองอะตอมของโบร์และรายละเอียด</p>
+<div class="tvm"><aside id="fv"><h2 class="gt">กรองตามกลุ่ม</h2><div id="fc" class="chips"></div><div id="fr" class="fres"></div></aside><div class="tmain"><div class="wrap"><div id="grid"></div></div>
+<div class="lg" id="lg"></div></div></div>
+</div>
+
+<div id="cv"><h2 class="gt">เปรียบเทียบธาตุ</h2><div class="cs"><select id="ca" aria-label="ธาตุที่ 1"></select><select id="cb" aria-label="ธาตุที่ 2"></select></div><div id="cr"></div></div>
+<div id="hv"><h2 class="gt">อุณหภูมิและแผนที่ความร้อน</h2><div id="hm" class="chips"></div><div id="ht" class="hbox"><input type="range" id="tr" min="0" max="6000" step="10" value="298" aria-label="อุณหภูมิ"><div id="tt"></div><div id="tp" class="chips"></div></div><div id="hl" class="hleg"></div><div class="wrap"><div id="hg"></div></div></div>
+<div id="qv"><h2 class="gt">แบบทดสอบ</h2><div id="qd" class="chips"></div><div id="qb"></div></div>
+<div id="gv"><h2 class="gt">คำอธิบายแต่ละหมู่</h2><div class="gd" id="gd"></div></div>
+<div id="ov"><div class="card" role="dialog" aria-modal="true">
+<div class="top"><div><h2 id="t"></h2><p id="s"></p></div><button id="x" aria-label="ปิด">✕</button></div>
+<svg id="svg" viewBox="0 0 300 300"></svg>
+<dl id="d"></dl>
+<div class="nav"><button id="pv">← ก่อนหน้า</button><button id="nx">ถัดไป →</button></div>
+</div></div>
+<script>
+const S="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const N="Hydrogen,Helium,Lithium,Beryllium,Boron,Carbon,Nitrogen,Oxygen,Fluorine,Neon,Sodium,Magnesium,Aluminium,Silicon,Phosphorus,Sulfur,Chlorine,Argon,Potassium,Calcium,Scandium,Titanium,Vanadium,Chromium,Manganese,Iron,Cobalt,Nickel,Copper,Zinc,Gallium,Germanium,Arsenic,Selenium,Bromine,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdenum,Technetium,Ruthenium,Rhodium,Palladium,Silver,Cadmium,Indium,Tin,Antimony,Tellurium,Iodine,Xenon,Caesium,Barium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantalum,Tungsten,Rhenium,Osmium,Iridium,Platinum,Gold,Mercury,Thallium,Lead,Bismuth,Polonium,Astatine,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessine,Oganesson".split(",");
+const M=[1.008,4.0026,6.94,9.0122,10.81,12.011,14.007,15.999,18.998,20.180,22.990,24.305,26.982,28.085,30.974,32.06,35.45,39.948,39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,69.723,72.630,74.922,78.971,79.904,83.798,85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.87,112.41,114.82,118.71,121.76,127.60,126.90,131.29,132.91,137.33,138.91,140.12,140.91,144.24,145,150.36,151.96,157.25,158.93,162.50,164.93,167.26,168.93,173.05,174.97,178.49,180.95,183.84,186.21,190.23,192.22,195.08,196.97,200.59,204.38,207.2,208.98,209,210,222,223,226,227,232.04,231.04,238.03,237,244,243,247,247,251,252,257,258,259,266,267,268,269,270,277,278,281,282,285,286,289,290,293,294,294];
+const CAT={alk:["โลหะอัลคาไล","hsla(10,75%,55%,.35)"],ae:["โลหะอัลคาไลน์เอิร์ธ","hsla(35,80%,55%,.35)"],tm:["โลหะทรานซิชัน","hsla(210,60%,55%,.3)"],pt:["โลหะหลังทรานซิชัน","hsla(170,45%,50%,.3)"],md:["กึ่งโลหะ","hsla(90,50%,50%,.3)"],nm:["อโลหะ","hsla(135,55%,50%,.3)"],hl:["ฮาโลเจน","hsla(55,75%,50%,.35)"],ng:["แก๊สมีตระกูล","hsla(280,55%,60%,.32)"],la:["แลนทาไนด์","hsla(320,55%,60%,.3)"],ac:["แอกทิไนด์","hsla(345,55%,58%,.3)"]};
+const NEON={alk:"#ff4d6d",ae:"#ff9f1c",tm:"#4cc9f0",pt:"#2ec4b6",md:"#9ef01a",nm:"#39ff88",hl:"#fff01f",ng:"#c77dff",la:"#ff5ecb",ac:"#ff3860"};
+const SC=["#ff4d6d","#ff9f1c","#fff01f","#39ff88","#4cc9f0","#7b8cff","#c77dff"];
+const TH="ไฮโดรเจน,ฮีเลียม,ลิเทียม,เบริลเลียม,โบรอน,คาร์บอน,ไนโตรเจน,ออกซิเจน,ฟลูออรีน,นีออน,โซเดียม,แมกนีเซียม,อะลูมิเนียม,ซิลิคอน,ฟอสฟอรัส,กำมะถัน,คลอรีน,อาร์กอน,โพแทสเซียม,แคลเซียม,สแกนเดียม,ไทเทเนียม,วาเนเดียม,โครเมียม,แมงกานีส,เหล็ก,โคบอลต์,นิกเกิล,ทองแดง,สังกะสี,แกลเลียม,เจอร์เมเนียม,สารหนู,ซีลีเนียม,โบรมีน,คริปทอน,รูบิเดียม,สทรอนเชียม,อิตเทรียม,เซอร์โคเนียม,ไนโอเบียม,โมลิบดีนัม,เทคนีเชียม,รูทีเนียม,โรเดียม,แพลเลเดียม,เงิน,แคดเมียม,อินเดียม,ดีบุก,พลวง,เทลลูเรียม,ไอโอดีน,ซีนอน,ซีเซียม,แบเรียม,แลนทานัม,ซีเรียม,เพรซีโอดิเมียม,นีโอดิเมียม,โพรมีเทียม,ซาแมเรียม,ยูโรเพียม,แกโดลิเนียม,เทอร์เบียม,ดิสโพรเซียม,โฮลเมียม,เออร์เบียม,ทูเลียม,อิตเทอร์เบียม,ลูทีเชียม,แฮฟเนียม,แทนทาลัม,ทังสเตน,รีเนียม,ออสเมียม,อิริเดียม,แพลทินัม,ทอง,ปรอท,แทลเลียม,ตะกั่ว,บิสมัท,พอโลเนียม,แอสทาทีน,เรดอน,แฟรนเซียม,เรเดียม,แอกทิเนียม,ทอเรียม,โพรแทกทิเนียม,ยูเรเนียม,เนปจูเนียม,พลูโทเนียม,อะเมริเซียม,คูเรียม,เบอร์คีเลียม,แคลิฟอร์เนียม,ไอน์สไตเนียม,เฟอร์เมียม,เมนเดลีเวียม,โนเบเลียม,ลอว์เรนเซียม,รัทเทอร์ฟอร์เดียม,ดุบเนียม,ซีบอร์เกียม,โบห์เรียม,ฮาสเซียม,ไมต์เนเรียม,ดาร์มสตาเทียม,เรินต์เกเนียม,โคเปอร์นิเซียม,นิโฮเนียม,เฟลโรเวียม,มอสโกเวียม,ลิเวอร์มอเรียม,เทนเนสซีน,ออกาเนสซอน".split(",");
+const P="-259.2,-252.9,.0899;,-268.9,.1786;180.5,1342,.534;1287,2469,1.85;2076,3927,2.34;3550,4027,2.27;-210,-195.8,1.251;-218.8,-183,1.429;-219.7,-188.1,1.696;-248.6,-246.1,.9;97.8,883,.968;650,1090,1.738;660.3,2519,2.7;1414,3265,2.33;44.2,280.5,1.82;115.2,444.6,2.07;-101.5,-34,3.214;-189.3,-185.8,1.784;63.4,759,.862;842,1484,1.55;1541,2836,2.99;1668,3287,4.51;1910,3407,6;1907,2671,7.15;1246,2061,7.21;1538,2861,7.87;1495,2927,8.9;1455,2913,8.91;1085,2562,8.96;419.5,907,7.14;29.8,2204,5.91;938,2833,5.32;817,614,5.73;221,685,4.81;-7.2,58.8,3.12;-157.4,-153.4,3.749;39.3,688,1.53;777,1377,2.64;1526,3345,4.47;1855,4409,6.52;2477,4744,8.57;2623,4639,10.2;2157,4265,11;2334,4150,12.4;1964,3695,12.4;1555,2963,12;961.8,2162,10.5;321,767,8.65;156.6,2072,7.31;231.9,2602,7.31;630.6,1587,6.7;449.5,988,6.24;113.7,184.3,4.93;-111.8,-108.1,5.894;28.5,671,1.93;727,1845,3.51;920,3464,6.15;795,3443,6.77;935,3520,6.77;1024,3074,7.01;1042,3000,7.26;1072,1794,7.52;826,1529,5.24;1312,3273,7.9;1356,3230,8.23;1407,2567,8.55;1461,2720,8.8;1529,2868,9.07;1545,1950,9.32;824,1196,6.9;1652,3402,9.84;2233,4603,13.3;3017,5458,16.7;3422,5555,19.3;3186,5596,21;3033,5012,22.6;2446,4428,22.6;1768,3825,21.5;1064,2856,19.3;-38.8,356.7,13.5;304,1473,11.9;327.5,1749,11.3;271.4,1564,9.78;254,962,9.2;302,337,;-71,-61.7,9.73;27,677,;700,1737,5.5;1050,3200,10.1;1750,4788,11.7;1572,4000,15.4;1135,4131,19.1;644,3900,20.5;640,3228,19.8;1176,2011,12;1345,3100,13.5;986,,14.8;900,,15.1;860,,8.84;1527,,;827,,;827,,;1627,,".split(";").map(s=>s.split(",").map(v=>v===""?null:+v));
+const fT=(z,j)=>{const v=(P[z-1]||[])[j];return v==null?"ไม่ทราบ":v+" °C"};
+const fD=z=>{const v=(P[z-1]||[])[2];return v==null?"ไม่ทราบ":v+(GAS.includes(z)?" g/L":" g/cm³")};
+const EN="2.2,,0.98,1.57,2.04,2.55,3.04,3.44,3.98,,0.93,1.31,1.61,1.9,2.19,2.58,3.16,,0.82,1,1.36,1.54,1.63,1.66,1.55,1.83,1.88,1.91,1.9,1.65,1.81,2.01,2.18,2.55,2.96,3,0.82,0.95,1.22,1.33,1.6,2.16,1.9,2.2,2.28,2.2,1.93,1.69,1.78,1.96,2.05,2.1,2.66,2.6,0.79,0.89,1.1,1.12,1.13,1.14,1.13,1.17,1.2,1.2,1.2,1.22,1.23,1.24,1.25,1.1,1.27,1.3,1.5,2.36,1.9,2.2,2.2,2.28,2.54,2,1.62,2.33,2.02,2,2.2,2.2,0.7,0.9,1.1,1.3,1.5,1.38,1.36,1.28,1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.3".split(",").map(v=>v===""?null:+v);
+const OX="+1, −1|0|+1|+2|+3|+4, +2, −4|−3, +5, +3|−2|−1|0|+1|+2|+3|+4, −4|+5, +3, −3|−2, +4, +6|−1, +1, +5, +7|0|+1|+2|+3|+4, +3|+5, +4, +3, +2|+3, +6, +2|+2, +4, +7|+2, +3|+2, +3|+2|+2, +1|+2|+3|+4, +2|+3, +5, −3|−2, +4, +6|−1, +1, +5|0, +2|+1|+2|+3|+4|+5, +3|+6, +4|+7, +4|+3, +4|+3|+2, +4|+1|+2|+3|+1|+2|+3|+2, +4|+3, +5, −3|−2, +4, +6|−1, +1, +5, +7|0, +2, +4, +6|+1|+2|+3|+3, +4|+3|+3|+3|+3|+3, +2|+3, +2|+3|+3|+3|+3|+3|+3|+3, +2|+3|+4|+5|+6, +4|+7, +4, +6|+4, +8|+3, +4|+2, +4|+3, +1|+2, +1|+1, +3|+2, +4|+3, +5|+4, +2|−1, +1|0|+1|+2|+3|+4|+5, +4|+6, +4, +3|+5, +4, +6|+4, +3, +6|+3, +4|+3|+3, +4|+3|+3|+3|+3|+3, +2|+2, +3|+3".split("|");
+const fV=z=>{const s=shells(z),v=s[s.length-1];return v>8?"ไม่ชัดเจน (ทรานซิชัน)":(["tm","la","ac"].includes(G[z])?v+" (ชั้นนอกสุด)":v)};
+const fE=z=>EN[z-1]==null?"ไม่มีค่า/ไม่ทราบ":EN[z-1];
+const fO=z=>OX[z-1]||"ไม่ทราบ";
+const L=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const G={};
+const add=(k,z)=>z.forEach(n=>G[n]=k);
+add("alk",[3,11,19,37,55,87]);add("ae",[4,12,20,38,56,88]);add("md",[5,14,32,33,51,52]);
+add("nm",[1,6,7,8,15,16,34]);add("hl",[9,17,35,53,85,117]);add("ng",[2,10,18,36,54,86,118]);
+add("la",L(57,71));add("ac",L(89,103));
+add("tm",[...L(21,30),...L(39,48),...L(72,80),...L(104,112)]);
+add("pt",[13,31,49,50,81,82,83,84,113,114,115,116]);
+const GAS=[1,2,7,8,9,10,17,18,36,54,86,118],LIQ=[35,80];
+const EX={24:"2,8,13,1",29:"2,8,18,1",41:"2,8,18,12,1",42:"2,8,18,13,1",44:"2,8,18,15,1",45:"2,8,18,16,1",46:"2,8,18,18",47:"2,8,18,18,1",57:"2,8,18,18,9,2",58:"2,8,18,19,9,2",64:"2,8,18,25,9,2",78:"2,8,18,32,17,1",79:"2,8,18,32,18,1",89:"2,8,18,32,18,9,2",90:"2,8,18,32,18,10,2",91:"2,8,18,32,20,9,2",92:"2,8,18,32,21,9,2",93:"2,8,18,32,22,9,2",96:"2,8,18,32,25,9,2",103:"2,8,18,32,32,8,3"};
+const ORB=[[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1],[5,0],[4,2],[5,1],[6,0],[4,3],[5,2],[6,1],[7,0],[5,3],[6,2],[7,1]];
+function shells(z){
+  if(EX[z])return EX[z].split(",").map(Number);
+  const s=[];let r=z;
+  for(const[n,l]of ORB){if(r<=0)break;const c=Math.min(r,2*(2*l+1));s[n-1]=(s[n-1]||0)+c;r-=c}
+  return s.map(v=>v||0);
+}
+function pos(z){
+  if(z==1)return[1,1];if(z==2)return[1,18];
+  if(z<=4)return[2,z-2];if(z<=10)return[2,z+8];
+  if(z<=12)return[3,z-10];if(z<=18)return[3,z];
+  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+  if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];
+  if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];
+  if(z<=103)return[10,z-86];return[7,z-100];
+}
+const grid=document.getElementById("grid");
+S.forEach((s,i)=>{
+  const z=i+1,[r,c]=pos(z),b=document.createElement("button");
+  b.className="el";b.style.cssText=`grid-row:${r+1};grid-column:${c};--n:${NEON[G[z]]}`;
+  b.innerHTML=`<i>${z}</i><b>${s}</b><small>${N[i]}</small>`;
+  b.onclick=()=>show(z);b.setAttribute("aria-label",TH[i]+" "+N[i]);b.title=TH[i]+" · "+N[i];b.dataset.k=G[z];grid.appendChild(b);
+});
+[[6,3,"57–71"],[7,3,"89–103"]].forEach(([r,c,t])=>{const d=document.createElement("div");d.className="ph";d.style.cssText=`grid-row:${r+1};grid-column:${c}`;d.textContent=t;grid.appendChild(d)});
+"IA,IIA,IIIB,IVB,VB,VIB,VIIB,VIIIB,VIIIB,VIIIB,IB,IIB,IIIA,IVA,VA,VIA,VIIA,VIIIA".split(",").forEach((t,i)=>{const d=document.createElement("div");d.className="gl";d.style.cssText=`grid-row:1;grid-column:${i+1}`;d.textContent=t;grid.appendChild(d)});
+const GP=[
+["IA","โลหะอัลคาไล","alk","Li Na K Rb Cs Fr","มีเวเลนซ์อิเล็กตรอน 1 ตัว ทำปฏิกิริยารุนแรงกับน้ำ จึงเก็บไว้ใต้น้ำมัน (ไฮโดรเจนอยู่ในหมู่นี้ แต่เป็นอโลหะ)"],
+["IIA","โลหะอัลคาไลน์เอิร์ธ","ae","Be Mg Ca Sr Ba Ra","มีเวเลนซ์อิเล็กตรอน 2 ตัว แข็งกว่าและว่องไวน้อยกว่าหมู่ IA แคลเซียมเป็นส่วนประกอบของกระดูกและฟัน"],
+["IIIB","โลหะทรานซิชัน","tm","Sc Y (และแลนทาไนด์/แอกทิไนด์)","มักมีเลขออกซิเดชัน +3 สแกนเดียมใช้ผสมโลหะให้เบาและแข็งแรง"],
+["IVB","โลหะทรานซิชัน","tm","Ti Zr Hf Rf","แข็งแรงและทนการกัดกร่อน ไทเทเนียมใช้ในเครื่องบินและข้อเทียม"],
+["VB","โลหะทรานซิชัน","tm","V Nb Ta Db","จุดหลอมเหลวสูง ใช้ผสมเหล็กกล้าให้แข็งแรง แทนทาลัมใช้ในตัวเก็บประจุ"],
+["VIB","โลหะทรานซิชัน","tm","Cr Mo W Sg","แข็งและทนความร้อน โครเมียมทำให้เหล็กกล้าไร้สนิม ทังสเตนมีจุดหลอมเหลวสูงที่สุดในบรรดาโลหะ"],
+["VIIB","โลหะทรานซิชัน","tm","Mn Tc Re Bh","แมงกานีสใช้ทำเหล็กกล้า ส่วนเทคนีเชียมเป็นธาตุสังเคราะห์ที่ใช้ในการแพทย์นิวเคลียร์"],
+["VIIIB","โลหะทรานซิชัน (3 คอลัมน์)","tm","Fe Co Ni · Ru Rh Pd · Os Ir Pt","เหล็ก โคบอลต์ และนิกเกิลมีสมบัติเป็นแม่เหล็ก ส่วนกลุ่มแพลทินัมทนการกัดกร่อนและใช้เป็นตัวเร่งปฏิกิริยา"],
+["IB","โลหะทรานซิชัน","tm","Cu Ag Au Rg","นำไฟฟ้าและความร้อนได้ดี ทนการกัดกร่อน ใช้ทำสายไฟ เหรียญ และเครื่องประดับ"],
+["IIB","โลหะทรานซิชัน","tm","Zn Cd Hg Cn","สังกะสีใช้เคลือบกันสนิม ปรอทเป็นโลหะที่เป็นของเหลวที่อุณหภูมิห้อง"],
+["IIIA","กลุ่มโบรอน","pt","B Al Ga In Tl Nh","มีเวเลนซ์อิเล็กตรอน 3 ตัว โบรอนเป็นกึ่งโลหะ อะลูมิเนียมเป็นโลหะที่พบมากที่สุดในเปลือกโลก"],
+["IVA","กลุ่มคาร์บอน","md","C Si Ge Sn Pb Fl","มีเวเลนซ์อิเล็กตรอน 4 ตัว คาร์บอนเป็นพื้นฐานของสิ่งมีชีวิต ซิลิคอนและเจอร์เมเนียมเป็นสารกึ่งตัวนำ"],
+["VA","กลุ่มไนโตรเจน","nm","N P As Sb Bi Mc","มีเวเลนซ์อิเล็กตรอน 5 ตัว ไนโตรเจนเป็นแก๊สส่วนใหญ่ในอากาศ ฟอสฟอรัสจำเป็นต่อ DNA และปุ๋ย"],
+["VIA","กลุ่มออกซิเจน","nm","O S Se Te Po Lv","มีเวเลนซ์อิเล็กตรอน 6 ตัว ออกซิเจนจำเป็นต่อการหายใจ กำมะถันใช้ผลิตกรดซัลฟิวริก"],
+["VIIA","ฮาโลเจน","hl","F Cl Br I At Ts","มีเวเลนซ์อิเล็กตรอน 7 ตัว ว่องไวมาก รับอิเล็กตรอนเกิดเป็นเกลือได้ง่าย คลอรีนใช้ฆ่าเชื้อ ไอโอดีนจำเป็นต่อต่อมไทรอยด์"],
+["VIIIA","แก๊สมีตระกูล","ng","He Ne Ar Kr Xe Rn Og","เวเลนซ์อิเล็กตรอนเต็ม (ฮีเลียม 2 ตัว ที่เหลือ 8 ตัว) จึงเสถียรและแทบไม่ทำปฏิกิริยา ใช้ทำป้ายไฟนีออนและบอลลูน"],
+["57–71","แลนทาไนด์","la","La – Lu","เรียกว่าธาตุหายาก ใช้ในแม่เหล็กถาวร หลอดไฟ และจอแสดงผล"],
+["89–103","แอกทิไนด์","ac","Ac – Lr","เป็นกัมมันตรังสีทุกธาตุ ยูเรเนียมและพลูโทเนียมใช้เป็นเชื้อเพลิงนิวเคลียร์"]
+];
+document.getElementById("gd").innerHTML=GP.map(([a,n,k,e,d])=>`<div class="gc" style="--n:${NEON[k]}"><h3>${a} · ${n}</h3><p><em>${e}</em></p><p>${d}</p></div>`).join("");
+document.getElementById("lg").innerHTML=Object.entries(CAT).map(([k,v])=>`<span style="--n:${NEON[k]}">${v[0]}</span>`).join("");
+
+const ov=document.getElementById("ov"),svg=document.getElementById("svg");
+let cur=1;
+function bohr(z,t=svg){
+  const sh=shells(z),n=sh.length,step=Math.min(26,(135-28)/Math.max(n-1,1));
+  let h=`<circle cx="150" cy="150" r="${n>5?15:19}" fill="#e0564a"/><text x="150" y="154" text-anchor="middle" font-size="${z>99?9:11}" fill="#fff" font-weight="600">${z}+</text>`;
+  sh.forEach((c,i)=>{
+    const r=28+i*step,dur=8+i*5,dir=i%2?"reverse":"normal",col=SC[i];
+    h+=`<circle cx="150" cy="150" r="${r}" fill="none" stroke="${col}" stroke-opacity=".5" stroke-dasharray="3 3"/>`;
+    h+=`<g class="sh" style="--k:${col};animation-duration:${dur}s;animation-direction:${dir}">`;
+    for(let k=0;k<c;k++){const a=2*Math.PI*k/c-Math.PI/2;h+=`<circle cx="${(150+r*Math.cos(a)).toFixed(1)}" cy="${(150+r*Math.sin(a)).toFixed(1)}" r="${n>5?3.2:4}" fill="${col}"/>`}
+    h+=`</g>`;
+  });
+  t.innerHTML=h;
+}
+function show(z){
+  cur=z;const i=z-1,k=G[z],[p,g]=pos(z);document.querySelector(".card").style.setProperty("--n",NEON[k]);
+  document.getElementById("t").textContent=`${S[i]} · ${TH[i]}`;
+  document.getElementById("s").textContent=`${N[i]} · ${CAT[k][0]}`;
+  bohr(z);
+  const ph=GAS.includes(z)?"แก๊ส":LIQ.includes(z)?"ของเหลว":z>=104?"ไม่ทราบ":"ของแข็ง";
+  const gr=(z>=57&&z<=71)?"แลนทาไนด์":(z>=89&&z<=103)?"แอกทิไนด์":g;
+  const rows=[["เลขอะตอม (โปรตอน/อิเล็กตรอน)",z],["มวลอะตอม",M[i]+" u"],["จุดหลอมเหลว",fT(z,0)],["จุดเดือด",fT(z,1)],["ความหนาแน่น",fD(z)],["เวเลนซ์อิเล็กตรอน",fV(z)],["อิเล็กโทรเนกาติวิตี",fE(z)],["เลขออกซิเดชันที่พบบ่อย",fO(z)],["นิวตรอน (โดยประมาณ)",Math.round(M[i])-z],["การจัดเรียงอิเล็กตรอน",shells(z).map((v,j)=>`<b style="color:${SC[j]}">${"KLMNOPQ"[j]}:${v}</b>`).join(" ")],["คาบ",p>7?(p==9?6:7):p],["หมู่",gr],["สถานะที่อุณหภูมิห้อง",ph]];
+  document.getElementById("d").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+  ov.classList.add("on");
+}
+const close=()=>ov.classList.remove("on");
+const bd=document.body,mb=document.getElementById("mb");
+if(innerWidth>=760)bd.classList.add("fo");
+const mo=o=>{bd.classList.toggle("mo",o);mb.setAttribute("aria-expanded",String(o))};
+const dev=(()=>{const ua=navigator.userAgent,t=navigator.maxTouchPoints||0;
+ if(/iPad|Tablet/i.test(ua)||(/Macintosh/.test(ua)&&t>1)||(/Android/i.test(ua)&&!/Mobile/i.test(ua)))return"tablet";
+ if(/iPhone|iPod|Mobile/i.test(ua)||(t>0&&Math.min(screen.width,screen.height)<600))return"phone";
+ return"desktop"})();
+document.documentElement.dataset.dev=dev;
+document.querySelector(".sub").insertAdjacentHTML("beforeend",` <span id="dv">· อุปกรณ์: ${{phone:"โทรศัพท์",tablet:"แท็บเล็ต/ไอแพด",desktop:"คอมพิวเตอร์"}[dev]}</span>`);
+const fit=()=>{const w=grid.firstElementChild.getBoundingClientRect().width;if(w>0)grid.style.setProperty("--w",w.toFixed(1)+"px")};
+new ResizeObserver(fit).observe(grid);addEventListener("orientationchange",()=>setTimeout(fit,200));fit();
+mb.onclick=()=>mo(true);
+const go=v=>document.querySelector(`.mi[data-v="${v}"]`).click();
+const q=document.getElementById("q"),sr=document.getElementById("sr");
+q.oninput=()=>{const v=q.value.trim().toLowerCase();
+ if(!v){sr.innerHTML="";return}
+ const r=[];S.forEach((s,i)=>{if(s.toLowerCase().startsWith(v)||N[i].toLowerCase().includes(v)||TH[i].includes(v)||String(i+1)===v)r.push(i)});
+ sr.innerHTML=r.length?r.slice(0,15).map(i=>`<button class="sri" style="--n:${NEON[G[i+1]]}" data-z="${i+1}"><b>${S[i]}</b><span>${TH[i]} <small>${N[i]} · ${i+1}</small></span></button>`).join(""):"<small style='color:var(--mu)'>ไม่พบธาตุที่ค้นหา</small>";
+ sr.querySelectorAll(".sri").forEach(b=>b.onclick=()=>{mo(false);show(+b.dataset.z)})};
+const fs=new Set(),fc=document.getElementById("fc"),fr=document.getElementById("fr");
+fc.innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="chip" style="--n:${NEON[k]}" data-k="${k}">${v[0]}</button>`).join("")+`<button class="chip" style="--n:#fff" id="fx">ล้าง</button><button class="chip" style="--n:#4cc9f0" id="fg">ซ่อนแผงนี้</button>`;
+const rf=()=>{
+ fc.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",fs.has(b.dataset.k)));
+ grid.querySelectorAll(".el").forEach(e=>e.classList.toggle("dim",fs.size>0&&!fs.has(e.dataset.k)));
+ const z=[];for(let n=1;n<=118;n++)if(fs.has(G[n]))z.push(n);
+ fr.innerHTML=fs.size?z.map(n=>`<button class="fb" style="--n:${NEON[G[n]]}" data-z="${n}"><b>${S[n-1]}</b> ${TH[n-1]}</button>`).join(""):"<small style='color:var(--mu)'>เลือกกลุ่มธาตุด้านบนเพื่อกรอง</small>";
+ fr.querySelectorAll(".fb").forEach(b=>b.onclick=()=>show(+b.dataset.z))};
+fc.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;fs.has(k)?fs.delete(k):fs.add(k);rf()});
+document.getElementById("fx").onclick=()=>{fs.clear();rf()};
+document.getElementById("fg").onclick=()=>bd.classList.remove("fo");
+rf();
+const ca=document.getElementById("ca"),cb=document.getElementById("cb"),cr=document.getElementById("cr");
+ca.innerHTML=cb.innerHTML=S.map((s,i)=>`<option value="${i+1}">${i+1} · ${TH[i]} (${N[i]})</option>`).join("");
+ca.value=11;cb.value=17;
+const ph=z=>GAS.includes(z)?"แก๊ส":LIQ.includes(z)?"ของเหลว":z>=104?"ไม่ทราบ":"ของแข็ง";
+const shf=z=>shells(z).map((v,j)=>`<b style="color:${SC[j]}">${"KLMNOPQ"[j]}:${v}</b>`).join(" ");
+const rc=()=>{const col=[+ca.value,+cb.value];
+ const R=[["เลขอะตอม",z=>z],["มวลอะตอม",z=>M[z-1]+" u"],["ชนิด",z=>CAT[G[z]][0]],["ชั้นอิเล็กตรอน",shf],["จุดหลอมเหลว",z=>fT(z,0)],["จุดเดือด",z=>fT(z,1)],["ความหนาแน่น",fD],["เวเลนซ์อิเล็กตรอน",fV],["อิเล็กโทรเนกาติวิตี",fE],["เลขออกซิเดชัน",fO],["สถานะที่อุณหภูมิห้อง",ph]];
+ cr.innerHTML=`<div class="cc">${col.map((z,j)=>`<div style="--n:${NEON[G[z]]}"><h3>${S[z-1]} · ${TH[z-1]}</h3><small>${N[z-1]}</small><svg id="cs${j}" viewBox="0 0 300 300"></svg></div>`).join("")}</div><table class="ct">${R.map(r=>`<tr><td>${r[0]}</td>${col.map(z=>`<td>${r[1](z)}</td>`).join("")}</tr>`).join("")}</table>`;
+ col.forEach((z,j)=>bohr(z,document.getElementById("cs"+j)))};
+ca.onchange=cb.onchange=rc;rc();
+const hg=document.getElementById("hg"),hmEl=document.getElementById("hm"),tr=document.getElementById("tr"),tt=document.getElementById("tt"),hl=document.getElementById("hl"),ht=document.getElementById("ht"),tp=document.getElementById("tp");
+const MODES=[["ph","สถานะตามอุณหภูมิ"],["mass","มวลอะตอม"],["den","ความหนาแน่น"],["mp","จุดหลอมเหลว"],["bp","จุดเดือด"],["en","อิเล็กโทรเนกาติวิตี"]];
+const UN={mass:"u",den:"g/cm³",mp:"°C",bp:"°C",en:""};
+let hmode="ph";
+hmEl.innerHTML=MODES.map(([k,t])=>`<button class="chip" style="--n:#4cc9f0" data-m="${k}">${t}</button>`).join("");
+tp.innerHTML=[[298,"อุณหภูมิห้อง 25°C"],[373,"น้ำเดือด 100°C"],[1273,"1000°C"],[3273,"3000°C"],[6000,"6000 K"],[0,"0 K"]].map(([k,t])=>`<button class="chip" style="--n:#fff" data-t="${k}">${t}</button>`).join("");
+const PHC={s:"#4cc9f0",l:"#ff9f1c",g:"#ff4d6d",u:"#555a70"};
+const phAt=(z,T)=>{const p=P[z-1]||[],m=p[0]==null?null:p[0]+273.15,b=p[1]==null?null:p[1]+273.15;if(m==null&&b==null)return"u";if(m!=null&&T<m)return"s";if(b==null)return"u";return T<b?"l":"g"};
+const HV={mass:z=>M[z-1],den:z=>{const v=(P[z-1]||[])[2];return v==null?null:(GAS.includes(z)?v/1000:v)},mp:z=>(P[z-1]||[])[0],bp:z=>(P[z-1]||[])[1],en:z=>EN[z-1]};
+const rh=()=>{
+ hmEl.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==hmode));
+ ht.style.display=hmode=="ph"?"":"none";
+ const T=+tr.value,col={},txt={};let leg="";
+ if(hmode=="ph"){tt.textContent=`${T} K = ${(T-273.15).toFixed(0)} °C`;const c={s:0,l:0,g:0,u:0};
+  for(let z=1;z<=118;z++){const p=phAt(z,T);col[z]=PHC[p];c[p]++}
+  leg=`<span style="color:${PHC.s}">● ของแข็ง ${c.s}</span><span style="color:${PHC.l}">● ของเหลว ${c.l}</span><span style="color:${PHC.g}">● แก๊ส ${c.g}</span><span style="color:#8a93b5">● ไม่ทราบ ${c.u}</span>`}
+ else{const f=HV[hmode],lg=hmode=="den",vals=[];
+  for(let z=1;z<=118;z++){const v=f(z);if(v!=null)vals.push(lg?Math.log10(v):v)}
+  const lo=Math.min(...vals),hi=Math.max(...vals);
+  for(let z=1;z<=118;z++){const v=f(z);if(v==null){col[z]=PHC.u;continue}
+   const t=((lg?Math.log10(v):v)-lo)/(hi-lo);col[z]=`hsl(${240*(1-t)},85%,55%)`;txt[z]=hmode=="den"?+v.toPrecision(2):hmode=="mass"?v.toFixed(0):v}
+  const fm=x=>lg?+Math.pow(10,x).toPrecision(2):+x.toFixed(2);
+  leg=`<span>${fm(lo)} ${UN[hmode]}</span><span class="hbar"></span><span>${fm(hi)} ${UN[hmode]}</span><span style="color:#8a93b5">● ไม่ทราบ</span>`}
+ hl.innerHTML=leg;
+ hg.innerHTML=S.map((s,i)=>{const z=i+1,[r,c]=pos(z);return `<button class="el" style="grid-row:${r};grid-column:${c};--n:${col[z]}" data-z="${z}" title="${TH[i]} · ${N[i]}"><i>${z}</i><b>${s}</b><small>${txt[z]??""}</small></button>`}).join("");
+ hg.querySelectorAll(".el").forEach(b=>b.onclick=()=>show(+b.dataset.z))};
+hmEl.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{hmode=b.dataset.m;rh()});
+tr.oninput=rh;
+tp.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tr.value=b.dataset.t;rh()});
+new ResizeObserver(()=>{const c=hg.firstElementChild;if(!c)return;const w=c.getBoundingClientRect().width;if(w>0)hg.style.setProperty("--w",w.toFixed(1)+"px")}).observe(hg);
+rh();
+const qd=document.getElementById("qd"),qb=document.getElementById("qb");
+let lv=54,qi=0,sc=0,qs=[];
+qd.innerHTML=[[20,"ง่าย (1–20)"],[54,"ปานกลาง (1–54)"],[118,"ยาก (1–118)"]].map(([k,t])=>`<button class="chip" style="--n:#c77dff" data-l="${k}">${t}</button>`).join("");
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=(a,n)=>{const r=[];while(r.length<n){const x=a[rnd(a.length)];if(!r.includes(x))r.push(x)}return r};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const GLB="IA,IIA,IIIB,IVB,VB,VIB,VIIB,VIIIB,VIIIB,VIIIB,IB,IIB,IIIA,IVA,VA,VIA,VIIA,VIIIA".split(",");
+const mkQ=()=>{const t=rnd(6),pool=L(1,lv),z=pool[rnd(pool.length)],o3=()=>pick(pool.filter(x=>x!==z),3);let q,a,o;
+ if(t==0){q=`ธาตุ ${TH[z-1]} (${N[z-1]}) มีสัญลักษณ์ตรงกับข้อใด`;a=S[z-1];o=o3().map(x=>S[x-1])}
+ else if(t==1){q=`สัญลักษณ์ ${S[z-1]} คือธาตุใด`;a=TH[z-1];o=o3().map(x=>TH[x-1])}
+ else if(t==2){q=`ธาตุที่มีเลขอะตอม ${z} คือธาตุใด`;a=S[z-1]+" · "+TH[z-1];o=o3().map(x=>S[x-1]+" · "+TH[x-1])}
+ else if(t==3){const m=pool.filter(x=>{const[r,c]=pos(x);return r<9&&(c<=2||c>=13)}),w=m[rnd(m.length)];q=`ธาตุ ${S[w-1]} (${TH[w-1]}) อยู่หมู่ใด`;a=GLB[pos(w)[1]-1];o=pick(["IA","IIA","IIIA","IVA","VA","VIA","VIIA","VIIIA"].filter(x=>x!==a),3)}
+ else if(t==4){const w=rnd(Math.min(lv,36))+1;a=TH[w-1];o=pick(L(1,36).filter(x=>x!==w).map(x=>TH[x-1]),3);return{q:"แบบจำลองโบร์นี้เป็นของธาตุใด (ลองนับอิเล็กตรอน)",a,o:shuf([a,...o]),bz:w}}
+ else{q=`ธาตุ ${TH[z-1]} (${S[z-1]}) จัดเป็นธาตุชนิดใด`;a=CAT[G[z]][0];o=pick(Object.values(CAT).map(v=>v[0]).filter(x=>x!==a),3)}
+ return{q,a,o:shuf([a,...o])}};
+const qr=()=>{
+ if(qi>=10){qb.innerHTML=`<div class="qc" style="text-align:center"><h3>ได้ ${sc} / 10 คะแนน</h3><p>${sc>=9?"เยี่ยมมาก!":sc>=6?"ดีมาก ลองอีกรอบให้เต็ม":"ลองดูตารางและเมนูเปรียบเทียบก่อนแล้วเล่นใหม่"}</p><button class="qn" id="qa">เล่นอีกครั้ง</button></div>`;document.getElementById("qa").onclick=qnew;return}
+ const c=qs[qi];
+ qb.innerHTML=`<div class="qc"><div class="qh"><span>ข้อ ${qi+1}/10</span><span>คะแนน ${sc}</span></div><p class="qq">${c.q}</p>${c.bz?`<svg id="qs" viewBox="0 0 300 300"></svg>`:""}<div class="qo">${c.o.map(x=>`<button>${x}</button>`).join("")}</div><div id="qf"></div></div>`;
+ if(c.bz){bohr(c.bz,document.getElementById("qs"));const tx=document.querySelector("#qs text");if(tx)tx.remove()}
+ const bs=[...qb.querySelectorAll(".qo button")];
+ bs.forEach(b=>b.onclick=()=>{
+  bs.forEach(x=>{x.disabled=true;if(x.textContent==c.a)x.classList.add("ok")});
+  if(b.textContent==c.a)sc++;else b.classList.add("no");
+  document.getElementById("qf").innerHTML=`<button class="qn" id="qx">${qi<9?"ข้อถัดไป →":"ดูคะแนน"}</button>`;
+  document.getElementById("qx").onclick=()=>{qi++;qr()}})};
+const qnew=()=>{qs=Array.from({length:10},mkQ);qi=0;sc=0;qr()};
+qd.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lv=+b.dataset.l;qd.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b));qnew()});
+qd.querySelector('[data-l="54"]').classList.add("on");qnew();
+document.getElementById("dc").onclick=document.getElementById("dro").onclick=()=>mo(false);
+addEventListener("keydown",e=>{if(e.key=="Escape")mo(false)});
+document.querySelectorAll(".mi").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".mi").forEach(x=>x.classList.toggle("on",x===b));
+ const was=document.getElementById("tv").style.display!="none";document.getElementById("tv").style.display=b.dataset.v=="tv"||b.dataset.v=="fv"?"":"none";if(b.dataset.v=="fv")bd.classList.toggle("fo",!was||!bd.classList.contains("fo"));
+ ["gv","cv","hv","qv"].forEach(v=>document.getElementById(v).style.display=b.dataset.v==v?"block":"none");
+ mo(false);scrollTo(0,0)});
+
+document.getElementById("x").onclick=close;
+ov.onclick=e=>{if(e.target===ov)close()};
+document.getElementById("pv").onclick=()=>show(cur>1?cur-1:118);
+document.getElementById("nx").onclick=()=>show(cur<118?cur+1:1);
+addEventListener("keydown",e=>{if(!ov.classList.contains("on"))return;if(e.key=="Escape")close();if(e.key=="ArrowLeft")show(cur>1?cur-1:118);if(e.key=="ArrowRight")show(cur<118?cur+1:1)});
+</script></body></html>
